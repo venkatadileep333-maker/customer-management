@@ -1,0 +1,509 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Registration</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f2342;
+            color: white;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .logo {
+            text-align: right;
+            font-size: 35px;
+        }
+
+        #datetime {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            background: white;
+            padding: 35px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px #00000012;
+        }
+
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 15px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: 2px solid #93c5fd;
+        }
+
+        input[readonly], select:disabled {
+            background: #f1f5f9;
+        }
+
+        .required {
+            color: #dc2626;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .actions {
+            text-align: right;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 14px 45px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        #message {
+            font-weight: 600;
+        }
+
+        #loading {
+            color: #2563eb;
+        }
+
+        @media (max-width: 600px) {
+            form {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                margin: 15px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h2>Customer Management System</h2>
+        <p>Customer Registration</p>
+    </div>
+
+    <div class="logo">
+        🏢
+        <div id="datetime"></div>
+    </div>
+</header>
+
+<div class="container">
+
+    <a href="index.html" class="back">
+        ← Back to Home
+    </a>
+
+    <h1>Customer Details</h1>
+
+    <p>Please enter the required information.</p>
+
+    <p id="loading" role="status">
+        Loading India Pincode Master...
+    </p>
+
+    <form id="customerForm">
+
+        <div>
+            <label for="first_name">
+                First Name <span class="required">*</span>
+            </label>
+            <input type="text" id="first_name"
+                   name="first_name"
+                   placeholder="Enter first name"
+                   required>
+        </div>
+
+        <div>
+            <label for="last_name">
+                Last Name <span class="required">*</span>
+            </label>
+            <input type="text" id="last_name"
+                   name="last_name"
+                   placeholder="Enter last name"
+                   required>
+        </div>
+
+        <div>
+            <label for="phone_number">
+                Phone Number <span class="required">*</span>
+            </label>
+            <input type="tel" id="phone_number"
+                   name="phone_number"
+                   placeholder="Enter 10 digit phone number"
+                   pattern="[0-9]{10}"
+                   maxlength="10"
+                   inputmode="numeric"
+                   required>
+        </div>
+
+        <div>
+            <label for="door_no">Door No</label>
+            <input type="text" id="door_no"
+                   name="door_no"
+                   placeholder="Enter door number">
+        </div>
+
+        <div>
+            <label for="street">Street</label>
+            <input type="text" id="street"
+                   name="street"
+                   placeholder="Enter street">
+        </div>
+
+        <div>
+            <label for="location">Location</label>
+            <input type="text" id="location"
+                   name="location"
+                   placeholder="Enter location">
+        </div>
+
+        <div>
+            <label for="area">Area</label>
+            <input type="text" id="area"
+                   name="area"
+                   placeholder="Enter area">
+        </div>
+
+        <div>
+            <label for="state">
+                State <span class="required">*</span>
+            </label>
+            <select id="state" name="state"
+                    required disabled>
+                <option value="">Select State</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="district">
+                District <span class="required">*</span>
+            </label>
+            <select id="district" name="district"
+                    required disabled>
+                <option value="">Select District</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="town">
+                Town / Post Office
+                <span class="required">*</span>
+            </label>
+            <select id="town" name="town"
+                    required disabled>
+                <option value="">Select Town</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="pincode">
+                Pincode <span class="required">*</span>
+            </label>
+            <input type="text" id="pincode"
+                   name="pincode"
+                   placeholder="Auto populated"
+                   readonly>
+        </div>
+
+        <div class="full-width actions">
+            <button type="submit" id="submitBtn" disabled>
+                Submit
+            </button>
+        </div>
+
+    </form>
+
+    <p id="message" role="status"></p>
+
+</div>
+
+<script>
+
+    const state = document.getElementById("state");
+    const district = document.getElementById("district");
+    const town = document.getElementById("town");
+    const pincode = document.getElementById("pincode");
+    const loading = document.getElementById("loading");
+    const submitBtn = document.getElementById("submitBtn");
+
+    const masterData = new Map();
+
+    function updateDateTime() {
+        document.getElementById("datetime").textContent =
+            new Date().toLocaleString("en-GB");
+    }
+
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+
+    function resetDropdown(element, placeholder) {
+
+        element.replaceChildren(
+            new Option(placeholder, "")
+        );
+
+        element.disabled = true;
+    }
+
+    function populateDropdown(element, values) {
+
+        values.sort((a, b) => a.localeCompare(b));
+
+        values.forEach(value => {
+            element.add(new Option(value, value));
+        });
+
+        element.disabled = false;
+    }
+
+    // Load India Pincode Master
+    async function loadPincodeMaster() {
+
+        try {
+
+            const response = await fetch("pincode-master.csv");
+
+            if (!response.ok) {
+                throw new Error("CSV file could not be loaded.");
+            }
+
+            const csvText = await response.text();
+
+            const result = Papa.parse(csvText, {
+                header: true,
+                skipEmptyLines: true,
+                transformHeader: header =>
+                    header.trim().toLowerCase()
+            });
+
+            const requiredColumns = [
+                "statename",
+                "district",
+                "officename",
+                "pincode"
+            ];
+
+            if (!requiredColumns.every(column =>
+                result.meta.fields.includes(column))) {
+
+                throw new Error("Invalid CSV column names.");
+            }
+
+            result.data.forEach(row => {
+
+                const stateName =
+                    (row.statename || "").trim().toUpperCase();
+
+                const districtName =
+                    (row.district || "").trim().toUpperCase();
+
+                const townName =
+                    (row.officename || "").trim();
+
+                const pin =
+                    (row.pincode || "").trim();
+
+                if (!stateName || !districtName ||
+                    !townName || !/^[0-9]{6}$/.test(pin)) {
+
+                    return;
+                }
+
+                if (!masterData.has(stateName)) {
+                    masterData.set(stateName, new Map());
+                }
+
+                const districts = masterData.get(stateName);
+
+                if (!districts.has(districtName)) {
+                    districts.set(districtName, new Map());
+                }
+
+                const towns = districts.get(districtName);
+
+                const townLabel = `${townName} (${pin})`;
+
+                towns.set(townLabel, pin);
+            });
+
+            if (masterData.size === 0) {
+                throw new Error("No valid lookup records found.");
+            }
+
+            populateDropdown(
+                state,
+                [...masterData.keys()]
+            );
+
+            loading.textContent =
+                "Pincode Master loaded successfully. " +
+                masterData.size + " States / Union Territories.";
+
+            loading.style.color = "green";
+
+        } catch (error) {
+
+            loading.textContent =
+                "Error loading Pincode Master: " +
+                error.message;
+
+            loading.style.color = "red";
+        }
+    }
+
+    // State modified
+    state.addEventListener("change", function() {
+
+        resetDropdown(district, "Select District");
+        resetDropdown(town, "Select Town");
+
+        pincode.value = "";
+        submitBtn.disabled = true;
+
+        const districts = masterData.get(state.value);
+
+        if (districts) {
+
+            populateDropdown(
+                district,
+                [...districts.keys()]
+            );
+        }
+    });
+
+    // District modified
+    district.addEventListener("change", function() {
+
+        resetDropdown(town, "Select Town");
+
+        pincode.value = "";
+        submitBtn.disabled = true;
+
+        const towns = masterData
+            .get(state.value)
+            ?.get(district.value);
+
+        if (towns) {
+
+            populateDropdown(
+                town,
+                [...towns.keys()]
+            );
+        }
+    });
+
+    // Town modified
+    town.addEventListener("change", function() {
+
+        const selectedPincode = masterData
+            .get(state.value)
+            ?.get(district.value)
+            ?.get(town.value);
+
+        pincode.value = selectedPincode || "";
+
+        submitBtn.disabled = !selectedPincode;
+    });
+
+    // Submit button
+    document.getElementById("customerForm")
+        .addEventListener("submit", function(event) {
+
+            event.preventDefault();
+
+            const message =
+                document.getElementById("message");
+
+            if (!pincode.value) {
+
+                message.textContent =
+                    "Please select a valid Town.";
+
+                message.style.color = "red";
+
+                return;
+            }
+
+            message.textContent =
+                "Validation successful. Database connection pending.";
+
+            message.style.color = "green";
+        });
+
+    loadPincodeMaster();
+
+</script>
+
+</body>
+</html>
