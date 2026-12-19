@@ -10,6 +10,8 @@
 
     <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -181,7 +183,6 @@
 
             <input type="text"
                    id="first_name"
-                   name="first_name"
                    placeholder="Enter first name"
                    maxlength="100"
                    required>
@@ -194,7 +195,6 @@
 
             <input type="text"
                    id="last_name"
-                   name="last_name"
                    placeholder="Enter last name"
                    maxlength="100"
                    required>
@@ -207,7 +207,6 @@
 
             <input type="tel"
                    id="phone_number"
-                   name="phone_number"
                    placeholder="Enter 10 digit phone number"
                    pattern="[0-9]{10}"
                    maxlength="10"
@@ -220,7 +219,6 @@
 
             <input type="text"
                    id="street"
-                   name="street"
                    placeholder="Enter street"
                    maxlength="200">
         </div>
@@ -230,12 +228,8 @@
                 State <span class="required">*</span>
             </label>
 
-            <select id="state"
-                    name="state"
-                    required disabled>
-
+            <select id="state" required disabled>
                 <option value="">Select State</option>
-
             </select>
         </div>
 
@@ -244,12 +238,8 @@
                 District <span class="required">*</span>
             </label>
 
-            <select id="district"
-                    name="district"
-                    required disabled>
-
+            <select id="district" required disabled>
                 <option value="">Select District</option>
-
             </select>
         </div>
 
@@ -258,12 +248,8 @@
                 Town <span class="required">*</span>
             </label>
 
-            <select id="town"
-                    name="town"
-                    required disabled>
-
+            <select id="town" required disabled>
                 <option value="">Select Town</option>
-
             </select>
         </div>
 
@@ -274,7 +260,6 @@
 
             <input type="text"
                    id="pincode"
-                   name="pincode"
                    placeholder="Auto populated"
                    readonly>
         </div>
@@ -302,9 +287,7 @@
             <button type="submit"
                     id="submitBtn"
                     disabled>
-
                 Submit
-
             </button>
 
         </div>
@@ -317,19 +300,66 @@
 
 <script>
 
-    const state = document.getElementById("state");
-    const district = document.getElementById("district");
-    const town = document.getElementById("town");
-    const pincode = document.getElementById("pincode");
-    const loading = document.getElementById("loading");
-    const submitBtn = document.getElementById("submitBtn");
-    const pinSelection = document.getElementById("pinSelection");
-    const pinChoice = document.getElementById("pinChoice");
-    const message = document.getElementById("message");
+    // Supabase Database Configuration
+
+    const SUPABASE_URL =
+        "https://rohxzrydkesmsrhk pues.supabase.co"
+        .replace(/\s/g, "");
+
+    const SUPABASE_KEY =
+        "sb_publishable_xaqh5osmXaZtSK4I2p_WtQ_6_oeWqjK";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: false
+            }
+        }
+    );
+
+
+    // Form Controls
+
+    const customerForm =
+        document.getElementById("customerForm");
+
+    const state =
+        document.getElementById("state");
+
+    const district =
+        document.getElementById("district");
+
+    const town =
+        document.getElementById("town");
+
+    const pincode =
+        document.getElementById("pincode");
+
+    const loading =
+        document.getElementById("loading");
+
+    const submitBtn =
+        document.getElementById("submitBtn");
+
+    const pinSelection =
+        document.getElementById("pinSelection");
+
+    const pinChoice =
+        document.getElementById("pinChoice");
+
+    const message =
+        document.getElementById("message");
 
     const masterData = new Map();
 
-    // Live date and time
+    let isSaving = false;
+
+
+    // Live Date and Time
+
     function updateDateTime() {
 
         document.getElementById("datetime").textContent =
@@ -341,7 +371,8 @@
     setInterval(updateDateTime, 1000);
 
 
-    // Remove postal suffixes from Town name
+    // Clean Town Name
+
     function cleanTownName(value) {
 
         return value
@@ -351,7 +382,17 @@
     }
 
 
-    // Reset dropdown
+    // Display Message
+
+    function showMessage(text, color) {
+
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+
+    // Reset Dropdown
+
     function resetDropdown(element, placeholder) {
 
         element.replaceChildren(
@@ -362,7 +403,8 @@
     }
 
 
-    // Populate dropdown
+    // Populate Dropdown
+
     function populateDropdown(element, values) {
 
         values.sort((a, b) => a.localeCompare(b));
@@ -378,7 +420,8 @@
     }
 
 
-    // Clear Pincode
+    // Reset Pincode
+
     function resetPincode() {
 
         pincode.value = "";
@@ -397,6 +440,7 @@
 
 
     // Load India Pincode Master
+
     async function loadPincodeMaster() {
 
         try {
@@ -424,7 +468,6 @@
             });
 
             const requiredColumns = [
-
                 "statename",
                 "district",
                 "officename",
@@ -467,7 +510,6 @@
                     return;
                 }
 
-                // State
                 if (!masterData.has(stateName)) {
 
                     masterData.set(
@@ -479,7 +521,6 @@
                 const districts =
                     masterData.get(stateName);
 
-                // District
                 if (!districts.has(districtName)) {
 
                     districts.set(
@@ -491,7 +532,6 @@
                 const towns =
                     districts.get(districtName);
 
-                // Town
                 if (!towns.has(townName)) {
 
                     towns.set(
@@ -500,7 +540,6 @@
                     );
                 }
 
-                // Store unique pincodes
                 towns.get(townName).add(pin);
 
             });
@@ -535,18 +574,13 @@
     }
 
 
-    // State modified
+    // State Modified
+
     state.addEventListener("change", function() {
 
-        resetDropdown(
-            district,
-            "Select District"
-        );
+        resetDropdown(district, "Select District");
 
-        resetDropdown(
-            town,
-            "Select Town"
-        );
+        resetDropdown(town, "Select Town");
 
         resetPincode();
 
@@ -563,13 +597,11 @@
     });
 
 
-    // District modified
+    // District Modified
+
     district.addEventListener("change", function() {
 
-        resetDropdown(
-            town,
-            "Select Town"
-        );
+        resetDropdown(town, "Select Town");
 
         resetPincode();
 
@@ -587,7 +619,8 @@
     });
 
 
-    // Town modified
+    // Town Modified
+
     town.addEventListener("change", function() {
 
         resetPincode();
@@ -605,14 +638,12 @@
 
         if (availablePins.length === 1) {
 
-            // Automatically populate Pincode
             pincode.value = availablePins[0];
 
             submitBtn.disabled = false;
 
         } else if (availablePins.length > 1) {
 
-            // Multiple pincodes for same Town
             pinSelection.hidden = false;
 
             populateDropdown(
@@ -623,7 +654,8 @@
     });
 
 
-    // Multiple Pincode selection
+    // Multiple Pincode Selection
+
     pinChoice.addEventListener("change", function() {
 
         pincode.value = pinChoice.value;
@@ -632,54 +664,203 @@
     });
 
 
-    // Submit button
-    document.getElementById("customerForm")
-        .addEventListener("submit", function(event) {
+    // Submit Customer Details
+
+    customerForm.addEventListener(
+        "submit",
+        async function(event) {
 
             event.preventDefault();
 
-            const firstName =
-                document.getElementById("first_name")
-                .value.trim();
+            if (isSaving) {
+                return;
+            }
 
-            const lastName =
-                document.getElementById("last_name")
-                .value.trim();
+            const customerData = {
+
+                first_name:
+                    document.getElementById("first_name")
+                    .value.trim(),
+
+                last_name:
+                    document.getElementById("last_name")
+                    .value.trim(),
+
+                phone_number:
+                    document.getElementById("phone_number")
+                    .value.trim(),
+
+                street:
+                    document.getElementById("street")
+                    .value.trim(),
+
+                state: state.value,
+
+                district: district.value,
+
+                town: town.value,
+
+                pincode: pincode.value
+            };
+
+
+            // Validate Mandatory Fields
+
+            if (!customerData.first_name ||
+                !customerData.last_name ||
+                !customerData.state ||
+                !customerData.district ||
+                !customerData.town ||
+                !customerData.pincode) {
+
+                showMessage(
+                    "Please complete all mandatory fields.",
+                    "#dc2626"
+                );
+
+                return;
+            }
+
+
+            // Validate Phone Number
+
+            if (!/^[0-9]{10}$/.test(
+                customerData.phone_number)) {
+
+                showMessage(
+                    "Please enter a valid 10 digit phone number.",
+                    "#dc2626"
+                );
+
+                return;
+            }
+
+
+            // Validate Pincode
 
             const validPins = masterData
-                .get(state.value)
-                ?.get(district.value)
-                ?.get(town.value);
-
-            if (!firstName || !lastName) {
-
-                message.textContent =
-                    "Please enter First Name and Last Name.";
-
-                message.style.color = "red";
-
-                return;
-            }
+                .get(customerData.state)
+                ?.get(customerData.district)
+                ?.get(customerData.town);
 
             if (!validPins ||
-                !validPins.has(pincode.value)) {
+                !validPins.has(customerData.pincode)) {
 
-                message.textContent =
-                    "Please select a valid Town and Pincode.";
-
-                message.style.color = "red";
+                showMessage(
+                    "Please select a valid Town and Pincode.",
+                    "#dc2626"
+                );
 
                 return;
             }
 
-            message.textContent =
-                "Validation successful. Database connection pending.";
 
-            message.style.color = "green";
-        });
+            // Disable Submit During Save
+
+            isSaving = true;
+
+            submitBtn.disabled = true;
+
+            submitBtn.textContent = "Saving...";
+
+            showMessage(
+                "Saving customer details...",
+                "#2563eb"
+            );
+
+            const controls =
+                [...customerForm.querySelectorAll("input, select")];
+
+            const previousStates =
+                controls.map(control => control.disabled);
+
+            controls.forEach(control => {
+                control.disabled = true;
+            });
+
+            let saved = false;
+
+            try {
+
+                // Insert Record into Supabase
+
+                const { error } =
+                    await supabaseClient
+                        .from("customers")
+                        .insert(customerData);
+
+                if (error) {
+
+                    throw error;
+                }
+
+                saved = true;
+
+                // Clear Form After Successful Save
+
+                customerForm.reset();
+
+                resetDropdown(
+                    district,
+                    "Select District"
+                );
+
+                resetDropdown(
+                    town,
+                    "Select Town"
+                );
+
+                resetPincode();
+
+                state.disabled = false;
+
+                controls
+                    .filter(control =>
+                        control.tagName === "INPUT")
+                    .forEach(control => {
+                        control.disabled = false;
+                    });
+
+                showMessage(
+                    "Customer details saved successfully!",
+                    "#16a34a"
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "Customer save failed:",
+                    error.code || "Connection error"
+                );
+
+                showMessage(
+                    "Save could not be confirmed. Please contact the administrator before retrying.",
+                    "#dc2626"
+                );
+
+            } finally {
+
+                isSaving = false;
+
+                submitBtn.textContent = "Submit";
+
+                if (!saved) {
+
+                    controls.forEach((control, index) => {
+                        control.disabled =
+                            previousStates[index];
+                    });
+                }
+
+                submitBtn.disabled =
+                    !pincode.value;
+            }
+        }
+    );
 
 
-    // Initialize
+    // Initialize Pincode Master
+
     loadPincodeMaster();
 
 </script>
