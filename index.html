@@ -1,0 +1,182 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f2342;
+            color: white;
+            padding: 25px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .logo {
+            text-align: right;
+        }
+
+        .logo-icon {
+            font-size: 40px;
+        }
+
+        #datetime {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .welcome {
+            text-align: center;
+            margin: 60px 20px 30px;
+        }
+
+        .welcome h1 {
+            font-size: 32px;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            width: 320px;
+            padding: 40px 25px;
+            text-align: center;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px #00000012;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .icon {
+            font-size: 55px;
+        }
+
+        .card p {
+            color: #64748b;
+        }
+
+        .btn {
+            display: block;
+            padding: 14px;
+            margin-top: 25px;
+            border-radius: 8px;
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .user-btn {
+            background: #2563eb;
+        }
+
+        .admin-btn {
+            background: #16846a;
+        }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h2>Customer Management System</h2>
+            <p>Digital Management Portal</p>
+        </div>
+
+        <div class="logo">
+            <div class="logo-icon">🏢</div>
+            <div id="datetime"></div>
+        </div>
+    </header>
+
+    <div class="welcome">
+        <h1>Welcome to Customer Portal</h1>
+        <p>Please select your access type</p>
+    </div>
+
+    <div class="container">
+
+        <div class="card">
+            <div class="icon">👤</div>
+            <h2>User</h2>
+            <p>Enter customer details</p>
+
+            <a href="user.html" class="btn user-btn">
+                Continue as User
+            </a>
+        </div>
+
+        <div class="card">
+            <div class="icon">🛡️</div>
+            <h2>Admin</h2>
+            <p>Manage customer records</p>
+
+            <a href="admin.html" class="btn admin-btn">
+                Admin Login
+            </a>
+        </div>
+
+    </div>
+
+    <footer>
+        Customer Management System &copy;
+        <span id="year"></span>
+    </footer>
+
+    <script>
+        function updateDateTime() {
+            const now = new Date();
+
+            document.getElementById("datetime").textContent =
+                now.toLocaleString("en-GB");
+
+            document.getElementById("year").textContent =
+                now.getFullYear();
+        }
+
+        updateDateTime();
+        setInterval(updateDateTime, 1000);
+    </script>
+
+</body>
+</html>
