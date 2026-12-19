@@ -2,6 +2,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -12,6 +13,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -38,8 +40,8 @@
         }
 
         .logo {
-            text-align: right;
             font-size: 35px;
+            text-align: right;
         }
 
         #datetime {
@@ -47,28 +49,40 @@
             color: #cbd5e1;
         }
 
-        .login-card {
-            max-width: 440px;
+        .container {
+            max-width: 450px;
             margin: 60px auto;
             background: white;
-            padding: 40px;
+            padding: 35px;
             border-radius: 15px;
             box-shadow: 0 8px 25px #00000012;
         }
 
-        .icon {
-            font-size: 55px;
+        .back {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .admin-icon {
+            font-size: 50px;
             text-align: center;
+            margin-top: 20px;
         }
 
         h1 {
             text-align: center;
+            margin-bottom: 10px;
         }
 
         .subtitle {
             text-align: center;
             color: #64748b;
             margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
         }
 
         label {
@@ -79,11 +93,10 @@
 
         input {
             width: 100%;
-            padding: 14px;
+            padding: 13px;
             border: 1px solid #cbd5e1;
             border-radius: 7px;
             font-size: 15px;
-            margin-bottom: 20px;
         }
 
         input:focus {
@@ -100,8 +113,9 @@
 
         .toggle-password {
             position: absolute;
-            right: 10px;
-            top: 14px;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
             border: none;
             background: transparent;
             color: #2563eb;
@@ -109,11 +123,11 @@
             font-weight: 600;
         }
 
-        .login-btn {
+        .login-button {
             width: 100%;
-            padding: 14px;
-            background: #16846a;
+            background: #2563eb;
             color: white;
+            padding: 14px;
             border: none;
             border-radius: 8px;
             font-size: 16px;
@@ -121,41 +135,44 @@
             cursor: pointer;
         }
 
-        .login-btn:hover {
-            background: #116b56;
+        .login-button:hover {
+            background: #1d4ed8;
         }
 
-        .login-btn:disabled {
+        .login-button:disabled {
             background: #94a3b8;
             cursor: not-allowed;
         }
 
-        .back {
-            display: block;
-            text-align: center;
-            margin-top: 25px;
-            color: #2563eb;
-            text-decoration: none;
-        }
-
         #message {
             text-align: center;
-            font-size: 14px;
             font-weight: 600;
+            margin-top: 20px;
+        }
+
+        .security-note {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 25px;
         }
 
         @media (max-width: 600px) {
-            .login-card {
+
+            .container {
                 margin: 25px 15px;
                 padding: 25px;
             }
         }
+
     </style>
+
 </head>
 
 <body>
 
 <header>
+
     <div>
         <h2>Customer Management System</h2>
         <p>Administration Portal</p>
@@ -165,11 +182,18 @@
         🏢
         <div id="datetime"></div>
     </div>
+
 </header>
 
-<div class="login-card">
+<div class="container">
 
-    <div class="icon">🛡️</div>
+    <a href="index.html" class="back">
+        ← Back to Home
+    </a>
+
+    <div class="admin-icon">
+        🔐
+    </div>
 
     <h1>Admin Login</h1>
 
@@ -177,43 +201,49 @@
         Sign in to manage customer records
     </p>
 
-    <form id="adminLoginForm">
+    <form id="adminForm">
 
-        <label for="userId">
-            User ID / Email
-        </label>
+        <div class="form-group">
 
-        <input type="email"
-               id="userId"
-               name="userId"
-               placeholder="Enter email address"
-               autocomplete="username"
-               required>
+            <label for="email">
+                Email Address
+            </label>
 
-        <label for="password">
-            Password
-        </label>
-
-        <div class="password-container">
-
-            <input type="password"
-                   id="password"
-                   name="password"
-                   placeholder="Enter password"
-                   autocomplete="current-password"
+            <input type="email"
+                   id="email"
+                   placeholder="Enter admin email"
+                   autocomplete="username"
                    required>
 
-            <button type="button"
-                    id="togglePassword"
-                    class="toggle-password">
-                Show
-            </button>
+        </div>
+
+        <div class="form-group">
+
+            <label for="password">
+                Password
+            </label>
+
+            <div class="password-container">
+
+                <input type="password"
+                       id="password"
+                       placeholder="Enter password"
+                       autocomplete="current-password"
+                       required>
+
+                <button type="button"
+                        id="togglePassword"
+                        class="toggle-password">
+                    Show
+                </button>
+
+            </div>
 
         </div>
 
         <button type="submit"
                 id="loginBtn"
-                class="login-btn">
+                class="login-button">
             Login
         </button>
 
@@ -221,35 +251,62 @@
 
     <p id="message" role="status"></p>
 
-    <a href="index.html" class="back">
-        ← Back to Home
-    </a>
+    <div class="security-note">
+        Authorized administrators only
+    </div>
 
 </div>
 
 <script>
 
     // Supabase Configuration
+
     const SUPABASE_URL =
-        "https://rohxzrydkesmsrhk pues.supabase.co"
-        .replace(/\s/g, "");
+        "https://rohxzrydkesmsrhk" +
+        "pues.supabase.co";
 
     const SUPABASE_KEY =
         "sb_publishable_xaqh5osmXaZtSK4I2p_WtQ_6_oeWqjK";
 
-    const supabaseClient = window.supabase.createClient(
-        SUPABASE_URL,
-        SUPABASE_KEY,
-        {
-            auth: {
-                persistSession: true,
-                autoRefreshToken: true
+
+    // Initialize Supabase Client
+
+    const supabaseClient =
+        window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY,
+            {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true
+                }
             }
-        }
-    );
+        );
+
+
+    // Form Controls
+
+    const adminForm =
+        document.getElementById("adminForm");
+
+    const emailInput =
+        document.getElementById("email");
+
+    const passwordInput =
+        document.getElementById("password");
+
+    const loginBtn =
+        document.getElementById("loginBtn");
+
+    const message =
+        document.getElementById("message");
+
+    const togglePassword =
+        document.getElementById("togglePassword");
 
 
     // Live Date and Time
+
     function updateDateTime() {
 
         document.getElementById("datetime").textContent =
@@ -261,72 +318,75 @@
     setInterval(updateDateTime, 1000);
 
 
-    // Show / Hide Password
-    document.getElementById("togglePassword")
-        .addEventListener("click", function() {
+    // Show or Hide Password
 
-            const password =
-                document.getElementById("password");
+    togglePassword.addEventListener(
+        "click",
+        function() {
 
-            if (password.type === "password") {
+            const isPassword =
+                passwordInput.type === "password";
 
-                password.type = "text";
-                this.textContent = "Hide";
+            passwordInput.type =
+                isPassword ? "text" : "password";
 
-            } else {
-
-                password.type = "password";
-                this.textContent = "Show";
-            }
-        });
+            togglePassword.textContent =
+                isPassword ? "Hide" : "Show";
+        }
+    );
 
 
     // Display Message
+
     function showMessage(text, color) {
 
-        const message =
-            document.getElementById("message");
-
         message.textContent = text;
+
         message.style.color = color;
     }
 
 
     // Admin Login
-    document.getElementById("adminLoginForm")
-        .addEventListener("submit", async function(event) {
+
+    adminForm.addEventListener(
+        "submit",
+        async function(event) {
 
             event.preventDefault();
 
+            if (loginBtn.disabled) {
+                return;
+            }
+
             const email =
-                document.getElementById("userId")
-                .value.trim();
+                emailInput.value.trim();
 
             const password =
-                document.getElementById("password")
-                .value;
-
-            const loginBtn =
-                document.getElementById("loginBtn");
+                passwordInput.value;
 
             loginBtn.disabled = true;
-            loginBtn.textContent = "Validating...";
+
+            loginBtn.textContent = "Logging in...";
 
             showMessage(
-                "Validating credentials...",
+                "Validating Admin credentials...",
                 "#2563eb"
             );
 
+            let redirecting = false;
+
             try {
 
-                // Step 1: Validate Email and Password
-                const { data, error } =
-                    await supabaseClient.auth.signInWithPassword({
-                        email: email,
-                        password: password
-                    });
+                // Step 1: Authenticate User
 
-                if (error || !data.user) {
+                const { data, error } =
+                    await supabaseClient.auth
+                        .signInWithPassword({
+                            email: email,
+                            password: password
+                        });
+
+                if (error || !data.user || !data.session) {
 
                     showMessage(
                         "Login failed. Check your email and password.",
@@ -338,6 +398,7 @@
 
 
                 // Step 2: Validate Admin Permission
+
                 const {
                     data: adminUser,
                     error: adminError
@@ -347,12 +408,15 @@
                     .eq("user_id", data.user.id)
                     .maybeSingle();
 
+
+                // Step 3: Reject Unauthorized Users
+
                 if (adminError || !adminUser) {
 
                     await supabaseClient.auth.signOut();
 
                     showMessage(
-                        "Access Denied. Admin permission required.",
+                        "Access denied. Admin permission required.",
                         "#dc2626"
                     );
 
@@ -360,34 +424,64 @@
                 }
 
 
-                // Step 3: Login Successful
+                // Step 4: Verify Session
+
+                const {
+                    data: sessionData,
+                    error: sessionError
+                } = await supabaseClient.auth.getSession();
+
+                if (sessionError || !sessionData.session) {
+
+                    await supabaseClient.auth.signOut();
+
+                    showMessage(
+                        "Unable to establish login session.",
+                        "#dc2626"
+                    );
+
+                    return;
+                }
+
+
+                // Step 5: Successful Login
+
                 showMessage(
-                    "Admin Login Successful!",
+                    "Login successful. Opening Dashboard...",
                     "#16a34a"
                 );
 
-                document.getElementById("password").value = "";
+                passwordInput.value = "";
 
 
-                // Authentication test only.
-                // Dashboard connection in next step.
-                await supabaseClient.auth.signOut();
+                // Step 6: Navigate to Dashboard
+
+                window.location.replace("dashboard.html");
+
+                redirecting = true;
 
             } catch (error) {
 
-                await supabaseClient.auth.signOut();
+                await supabaseClient.auth
+                    .signOut()
+                    .catch(() => {});
 
                 showMessage(
-                    "Connection failed. Please try again.",
+                    "Unable to complete login. Please try again.",
                     "#dc2626"
                 );
 
             } finally {
 
-                loginBtn.disabled = false;
-                loginBtn.textContent = "Login";
+                if (!redirecting) {
+
+                    loginBtn.disabled = false;
+
+                    loginBtn.textContent = "Login";
+                }
             }
-        });
+        }
+    );
 
 </script>
 
