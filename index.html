@@ -2,12 +2,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>Customer Management System</title>
 
     <style>
+
         * {
             box-sizing: border-box;
         }
@@ -33,12 +37,13 @@
             margin: 0;
         }
 
-        .logo {
-            text-align: right;
+        header p {
+            color: #cbd5e1;
         }
 
-        .logo-icon {
+        .logo {
             font-size: 40px;
+            text-align: right;
         }
 
         #datetime {
@@ -48,29 +53,35 @@
 
         .welcome {
             text-align: center;
-            margin: 60px 20px 30px;
+            margin: 60px 20px 40px;
         }
 
         .welcome h1 {
             font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .welcome p {
+            color: #64748b;
+            font-size: 17px;
         }
 
         .container {
-            display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-            gap: 30px;
+            max-width: 900px;
+            margin: 0 auto;
             padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
         }
 
         .card {
             background: white;
-            width: 320px;
-            padding: 40px 25px;
+            padding: 40px 30px;
+            border-radius: 16px;
             text-align: center;
-            border-radius: 15px;
-            box-shadow: 0 8px 25px #00000012;
-            transition: 0.3s;
+            box-shadow: 0 8px 25px #00000010;
+            transition: transform 0.2s;
         }
 
         .card:hover {
@@ -78,105 +89,193 @@
         }
 
         .icon {
-            font-size: 55px;
+            font-size: 65px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            font-size: 26px;
+            margin-bottom: 12px;
         }
 
         .card p {
             color: #64748b;
+            line-height: 1.6;
+            min-height: 55px;
         }
 
-        .btn {
+        .button {
             display: block;
-            padding: 14px;
+            width: 100%;
+            padding: 15px;
             margin-top: 25px;
             border-radius: 8px;
             color: white;
             text-decoration: none;
+            font-size: 17px;
             font-weight: 600;
+            transition: background 0.2s;
         }
 
-        .user-btn {
+        .user-button {
             background: #2563eb;
         }
 
-        .admin-btn {
+        .user-button:hover {
+            background: #1d4ed8;
+        }
+
+        .admin-button {
             background: #16846a;
         }
 
-        .btn:hover {
-            opacity: 0.85;
+        .admin-button:hover {
+            background: #116b56;
         }
 
         footer {
             text-align: center;
-            padding: 40px 20px;
+            padding: 30px 20px;
+            margin-top: 50px;
             color: #64748b;
+            font-size: 14px;
         }
+
+        @media (max-width: 600px) {
+
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome {
+                margin-top: 35px;
+            }
+
+            .welcome h1 {
+                font-size: 25px;
+            }
+
+            .card {
+                padding: 30px 20px;
+            }
+        }
+
     </style>
+
 </head>
 
 <body>
 
-    <header>
-        <div>
-            <h2>Customer Management System</h2>
-            <p>Digital Management Portal</p>
-        </div>
+<header>
 
-        <div class="logo">
-            <div class="logo-icon">🏢</div>
-            <div id="datetime"></div>
-        </div>
-    </header>
+    <div>
 
-    <div class="welcome">
-        <h1>Welcome to Customer Portal</h1>
-        <p>Please select your access type</p>
-    </div>
+        <h2>Customer Management System</h2>
 
-    <div class="container">
-
-        <div class="card">
-            <div class="icon">👤</div>
-            <h2>User</h2>
-            <p>Enter customer details</p>
-
-            <a href="user.html" class="btn user-btn">
-                Continue as User
-            </a>
-        </div>
-
-        <div class="card">
-            <div class="icon">🛡️</div>
-            <h2>Admin</h2>
-            <p>Manage customer records</p>
-
-            <a href="admin.html" class="btn admin-btn">
-                Admin Login
-            </a>
-        </div>
+        <p>Customer Registration & Administration Portal</p>
 
     </div>
 
-    <footer>
-        Customer Management System &copy;
-        <span id="year"></span>
-    </footer>
+    <div class="logo">
 
-    <script>
-        function updateDateTime() {
-            const now = new Date();
+        🏢
 
-            document.getElementById("datetime").textContent =
-                now.toLocaleString("en-GB");
+        <div id="datetime"></div>
 
-            document.getElementById("year").textContent =
-                now.getFullYear();
-        }
+    </div>
 
-        updateDateTime();
-        setInterval(updateDateTime, 1000);
-    </script>
+</header>
+
+<section class="welcome">
+
+    <h1>Welcome to Customer Management System</h1>
+
+    <p>Please select an option to continue</p>
+
+</section>
+
+<div class="container">
+
+    <!-- User Registration -->
+
+    <div class="card">
+
+        <div class="icon">
+            👤
+        </div>
+
+        <h2>User</h2>
+
+        <p>
+            Register new customer details
+            using the customer registration form.
+        </p>
+
+        <a href="./user.html"
+           class="button user-button">
+
+            User
+
+        </a>
+
+    </div>
+
+
+    <!-- Admin Login -->
+
+    <div class="card">
+
+        <div class="icon">
+            🛡️
+        </div>
+
+        <h2>Admin</h2>
+
+        <p>
+            Sign in to view and manage
+            registered customer records.
+        </p>
+
+        <a href="./admin.html"
+           class="button admin-button">
+
+            Admin
+
+        </a>
+
+    </div>
+
+</div>
+
+<footer>
+
+    &copy; <span id="year"></span>
+    Customer Management System.
+    All Rights Reserved.
+
+</footer>
+
+<script>
+
+    // Live Date and Time
+
+    function updateDateTime() {
+
+        document.getElementById("datetime").textContent =
+            new Date().toLocaleString("en-GB");
+    }
+
+    updateDateTime();
+
+    setInterval(updateDateTime, 1000);
+
+
+    // Current Year
+
+    document.getElementById("year").textContent =
+        new Date().getFullYear();
+
+</script>
 
 </body>
 </html>
