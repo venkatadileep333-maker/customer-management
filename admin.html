@@ -9,6 +9,8 @@
 
     <title>Admin Login</title>
 
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
     <style>
         * {
             box-sizing: border-box;
@@ -123,6 +125,11 @@
             background: #116b56;
         }
 
+        .login-btn:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
         .back {
             display: block;
             text-align: center;
@@ -149,7 +156,6 @@
 <body>
 
 <header>
-
     <div>
         <h2>Customer Management System</h2>
         <p>Administration Portal</p>
@@ -159,7 +165,6 @@
         🏢
         <div id="datetime"></div>
     </div>
-
 </header>
 
 <div class="login-card">
@@ -201,14 +206,14 @@
             <button type="button"
                     id="togglePassword"
                     class="toggle-password">
-
                 Show
-
             </button>
 
         </div>
 
-        <button type="submit" class="login-btn">
+        <button type="submit"
+                id="loginBtn"
+                class="login-btn">
             Login
         </button>
 
@@ -223,6 +228,26 @@
 </div>
 
 <script>
+
+    // Supabase Configuration
+    const SUPABASE_URL =
+        "https://rohxzrydkesmsrhk pues.supabase.co"
+        .replace(/\s/g, "");
+
+    const SUPABASE_KEY =
+        "sb_publishable_xaqh5osmXaZtSK4I2p_WtQ_6_oeWqjK";
+
+    const supabaseClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_KEY,
+        {
+            auth: {
+                persistSession: false,
+                autoRefreshToken: false
+            }
+        }
+    );
+
 
     // Live Date and Time
     function updateDateTime() {
@@ -246,31 +271,122 @@
             if (password.type === "password") {
 
                 password.type = "text";
-
                 this.textContent = "Hide";
 
             } else {
 
                 password.type = "password";
-
                 this.textContent = "Show";
             }
         });
 
 
+    // Display Message
+    function showMessage(text, color) {
+
+        const message =
+            document.getElementById("message");
+
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+
     // Admin Login
     document.getElementById("adminLoginForm")
-        .addEventListener("submit", function(event) {
+        .addEventListener("submit", async function(event) {
 
             event.preventDefault();
 
-            const message =
-                document.getElementById("message");
+            const email =
+                document.getElementById("userId")
+                .value.trim();
 
-            message.textContent =
-                "Admin authentication connection pending.";
+            const password =
+                document.getElementById("password")
+                .value;
 
-            message.style.color = "#d97706";
+            const loginBtn =
+                document.getElementById("loginBtn");
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "Validating...";
+
+            showMessage(
+                "Validating credentials...",
+                "#2563eb"
+            );
+
+            try {
+
+                // Step 1: Validate Email and Password
+                const { data, error } =
+                    await supabaseClient.auth.signInWithPassword({
+                        email: email,
+                        password: password
+                    });
+
+                if (error || !data.user) {
+
+                    showMessage(
+                        "Login failed. Check your email and password.",
+                        "#dc2626"
+                    );
+
+                    return;
+                }
+
+
+                // Step 2: Validate Admin Permission
+                const {
+                    data: adminUser,
+                    error: adminError
+                } = await supabaseClient
+                    .from("admin_users")
+                    .select("user_id")
+                    .eq("user_id", data.user.id)
+                    .maybeSingle();
+
+                if (adminError || !adminUser) {
+
+                    await supabaseClient.auth.signOut();
+
+                    showMessage(
+                        "Access Denied. Admin permission required.",
+                        "#dc2626"
+                    );
+
+                    return;
+                }
+
+
+                // Step 3: Login Successful
+                showMessage(
+                    "Admin Login Successful!",
+                    "#16a34a"
+                );
+
+                document.getElementById("password").value = "";
+
+
+                // Authentication test only.
+                // Dashboard connection in next step.
+                await supabaseClient.auth.signOut();
+
+            } catch (error) {
+
+                await supabaseClient.auth.signOut();
+
+                showMessage(
+                    "Connection failed. Please try again.",
+                    "#dc2626"
+                );
+
+            } finally {
+
+                loginBtn.disabled = false;
+                loginBtn.textContent = "Login";
+            }
         });
 
 </script>
