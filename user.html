@@ -178,9 +178,12 @@
             <label for="first_name">
                 First Name <span class="required">*</span>
             </label>
-            <input type="text" id="first_name"
+
+            <input type="text"
+                   id="first_name"
                    name="first_name"
                    placeholder="Enter first name"
+                   maxlength="100"
                    required>
         </div>
 
@@ -188,9 +191,12 @@
             <label for="last_name">
                 Last Name <span class="required">*</span>
             </label>
-            <input type="text" id="last_name"
+
+            <input type="text"
+                   id="last_name"
                    name="last_name"
                    placeholder="Enter last name"
+                   maxlength="100"
                    required>
         </div>
 
@@ -198,7 +204,9 @@
             <label for="phone_number">
                 Phone Number <span class="required">*</span>
             </label>
-            <input type="tel" id="phone_number"
+
+            <input type="tel"
+                   id="phone_number"
                    name="phone_number"
                    placeholder="Enter 10 digit phone number"
                    pattern="[0-9]{10}"
@@ -208,40 +216,26 @@
         </div>
 
         <div>
-            <label for="door_no">Door No</label>
-            <input type="text" id="door_no"
-                   name="door_no"
-                   placeholder="Enter door number">
-        </div>
-
-        <div>
             <label for="street">Street</label>
-            <input type="text" id="street"
+
+            <input type="text"
+                   id="street"
                    name="street"
-                   placeholder="Enter street">
-        </div>
-
-        <div>
-            <label for="location">Location</label>
-            <input type="text" id="location"
-                   name="location"
-                   placeholder="Enter location">
-        </div>
-
-        <div>
-            <label for="area">Area</label>
-            <input type="text" id="area"
-                   name="area"
-                   placeholder="Enter area">
+                   placeholder="Enter street"
+                   maxlength="200">
         </div>
 
         <div>
             <label for="state">
                 State <span class="required">*</span>
             </label>
-            <select id="state" name="state"
+
+            <select id="state"
+                    name="state"
                     required disabled>
+
                 <option value="">Select State</option>
+
             </select>
         </div>
 
@@ -249,20 +243,27 @@
             <label for="district">
                 District <span class="required">*</span>
             </label>
-            <select id="district" name="district"
+
+            <select id="district"
+                    name="district"
                     required disabled>
+
                 <option value="">Select District</option>
+
             </select>
         </div>
 
         <div>
             <label for="town">
-                Town / Post Office
-                <span class="required">*</span>
+                Town <span class="required">*</span>
             </label>
-            <select id="town" name="town"
+
+            <select id="town"
+                    name="town"
                     required disabled>
+
                 <option value="">Select Town</option>
+
             </select>
         </div>
 
@@ -270,16 +271,42 @@
             <label for="pincode">
                 Pincode <span class="required">*</span>
             </label>
-            <input type="text" id="pincode"
+
+            <input type="text"
+                   id="pincode"
                    name="pincode"
                    placeholder="Auto populated"
                    readonly>
         </div>
 
+        <div id="pinSelection"
+             class="full-width"
+             hidden>
+
+            <label for="pinChoice">
+                Select Pincode
+            </label>
+
+            <select id="pinChoice">
+                <option value="">Select Pincode</option>
+            </select>
+
+            <small>
+                This town has multiple pincodes.
+                Please select the correct one.
+            </small>
+        </div>
+
         <div class="full-width actions">
-            <button type="submit" id="submitBtn" disabled>
+
+            <button type="submit"
+                    id="submitBtn"
+                    disabled>
+
                 Submit
+
             </button>
+
         </div>
 
     </form>
@@ -296,17 +323,35 @@
     const pincode = document.getElementById("pincode");
     const loading = document.getElementById("loading");
     const submitBtn = document.getElementById("submitBtn");
+    const pinSelection = document.getElementById("pinSelection");
+    const pinChoice = document.getElementById("pinChoice");
+    const message = document.getElementById("message");
 
     const masterData = new Map();
 
+    // Live date and time
     function updateDateTime() {
+
         document.getElementById("datetime").textContent =
             new Date().toLocaleString("en-GB");
     }
 
     updateDateTime();
+
     setInterval(updateDateTime, 1000);
 
+
+    // Remove postal suffixes from Town name
+    function cleanTownName(value) {
+
+        return value
+            .replace(/\s*\(\d{6}\)$/, "")
+            .replace(/\s+(H\.?O\.?|S\.?O\.?|B\.?O\.?)$/i, "")
+            .trim();
+    }
+
+
+    // Reset dropdown
     function resetDropdown(element, placeholder) {
 
         element.replaceChildren(
@@ -316,38 +361,70 @@
         element.disabled = true;
     }
 
+
+    // Populate dropdown
     function populateDropdown(element, values) {
 
         values.sort((a, b) => a.localeCompare(b));
 
         values.forEach(value => {
-            element.add(new Option(value, value));
+
+            element.add(
+                new Option(value, value)
+            );
         });
 
         element.disabled = false;
     }
+
+
+    // Clear Pincode
+    function resetPincode() {
+
+        pincode.value = "";
+
+        pinSelection.hidden = true;
+
+        resetDropdown(
+            pinChoice,
+            "Select Pincode"
+        );
+
+        submitBtn.disabled = true;
+
+        message.textContent = "";
+    }
+
 
     // Load India Pincode Master
     async function loadPincodeMaster() {
 
         try {
 
-            const response = await fetch("pincode-master.csv");
+            const response =
+                await fetch("pincode-master.csv");
 
             if (!response.ok) {
-                throw new Error("CSV file could not be loaded.");
+
+                throw new Error(
+                    "CSV file could not be loaded."
+                );
             }
 
             const csvText = await response.text();
 
             const result = Papa.parse(csvText, {
+
                 header: true,
+
                 skipEmptyLines: true,
+
                 transformHeader: header =>
                     header.trim().toLowerCase()
             });
 
             const requiredColumns = [
+
                 "statename",
                 "district",
                 "officename",
@@ -357,48 +434,82 @@
             if (!requiredColumns.every(column =>
                 result.meta.fields.includes(column))) {
 
-                throw new Error("Invalid CSV column names.");
+                throw new Error(
+                    "Invalid CSV column names."
+                );
             }
 
             result.data.forEach(row => {
 
                 const stateName =
-                    (row.statename || "").trim().toUpperCase();
+                    (row.statename || "")
+                    .trim()
+                    .toUpperCase();
 
                 const districtName =
-                    (row.district || "").trim().toUpperCase();
+                    (row.district || "")
+                    .trim()
+                    .toUpperCase();
 
                 const townName =
-                    (row.officename || "").trim();
+                    cleanTownName(
+                        (row.officename || "").trim()
+                    );
 
                 const pin =
                     (row.pincode || "").trim();
 
-                if (!stateName || !districtName ||
-                    !townName || !/^[0-9]{6}$/.test(pin)) {
+                if (!stateName ||
+                    !districtName ||
+                    !townName ||
+                    !/^[0-9]{6}$/.test(pin)) {
 
                     return;
                 }
 
+                // State
                 if (!masterData.has(stateName)) {
-                    masterData.set(stateName, new Map());
+
+                    masterData.set(
+                        stateName,
+                        new Map()
+                    );
                 }
 
-                const districts = masterData.get(stateName);
+                const districts =
+                    masterData.get(stateName);
 
+                // District
                 if (!districts.has(districtName)) {
-                    districts.set(districtName, new Map());
+
+                    districts.set(
+                        districtName,
+                        new Map()
+                    );
                 }
 
-                const towns = districts.get(districtName);
+                const towns =
+                    districts.get(districtName);
 
-                const townLabel = `${townName} (${pin})`;
+                // Town
+                if (!towns.has(townName)) {
 
-                towns.set(townLabel, pin);
+                    towns.set(
+                        townName,
+                        new Set()
+                    );
+                }
+
+                // Store unique pincodes
+                towns.get(townName).add(pin);
+
             });
 
             if (masterData.size === 0) {
-                throw new Error("No valid lookup records found.");
+
+                throw new Error(
+                    "No valid lookup records found."
+                );
             }
 
             populateDropdown(
@@ -408,7 +519,8 @@
 
             loading.textContent =
                 "Pincode Master loaded successfully. " +
-                masterData.size + " States / Union Territories.";
+                masterData.size +
+                " States / Union Territories.";
 
             loading.style.color = "green";
 
@@ -422,16 +534,24 @@
         }
     }
 
+
     // State modified
     state.addEventListener("change", function() {
 
-        resetDropdown(district, "Select District");
-        resetDropdown(town, "Select Town");
+        resetDropdown(
+            district,
+            "Select District"
+        );
 
-        pincode.value = "";
-        submitBtn.disabled = true;
+        resetDropdown(
+            town,
+            "Select Town"
+        );
 
-        const districts = masterData.get(state.value);
+        resetPincode();
+
+        const districts =
+            masterData.get(state.value);
 
         if (districts) {
 
@@ -442,13 +562,16 @@
         }
     });
 
+
     // District modified
     district.addEventListener("change", function() {
 
-        resetDropdown(town, "Select Town");
+        resetDropdown(
+            town,
+            "Select Town"
+        );
 
-        pincode.value = "";
-        submitBtn.disabled = true;
+        resetPincode();
 
         const towns = masterData
             .get(state.value)
@@ -463,18 +586,51 @@
         }
     });
 
+
     // Town modified
     town.addEventListener("change", function() {
 
-        const selectedPincode = masterData
+        resetPincode();
+
+        const pincodes = masterData
             .get(state.value)
             ?.get(district.value)
             ?.get(town.value);
 
-        pincode.value = selectedPincode || "";
+        if (!pincodes) {
+            return;
+        }
 
-        submitBtn.disabled = !selectedPincode;
+        const availablePins = [...pincodes];
+
+        if (availablePins.length === 1) {
+
+            // Automatically populate Pincode
+            pincode.value = availablePins[0];
+
+            submitBtn.disabled = false;
+
+        } else if (availablePins.length > 1) {
+
+            // Multiple pincodes for same Town
+            pinSelection.hidden = false;
+
+            populateDropdown(
+                pinChoice,
+                availablePins
+            );
+        }
     });
+
+
+    // Multiple Pincode selection
+    pinChoice.addEventListener("change", function() {
+
+        pincode.value = pinChoice.value;
+
+        submitBtn.disabled = !pincode.value;
+    });
+
 
     // Submit button
     document.getElementById("customerForm")
@@ -482,13 +638,34 @@
 
             event.preventDefault();
 
-            const message =
-                document.getElementById("message");
+            const firstName =
+                document.getElementById("first_name")
+                .value.trim();
 
-            if (!pincode.value) {
+            const lastName =
+                document.getElementById("last_name")
+                .value.trim();
+
+            const validPins = masterData
+                .get(state.value)
+                ?.get(district.value)
+                ?.get(town.value);
+
+            if (!firstName || !lastName) {
 
                 message.textContent =
-                    "Please select a valid Town.";
+                    "Please enter First Name and Last Name.";
+
+                message.style.color = "red";
+
+                return;
+            }
+
+            if (!validPins ||
+                !validPins.has(pincode.value)) {
+
+                message.textContent =
+                    "Please select a valid Town and Pincode.";
 
                 message.style.color = "red";
 
@@ -501,6 +678,8 @@
             message.style.color = "green";
         });
 
+
+    // Initialize
     loadPincodeMaster();
 
 </script>
