@@ -1,0 +1,1019 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f2342;
+            color: white;
+            padding: 25px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .logo {
+            font-size: 35px;
+            text-align: right;
+        }
+
+        #datetime {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        nav {
+            background: white;
+            padding: 15px 4%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px #00000010;
+        }
+
+        .nav-title {
+            color: #2563eb;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .container {
+            width: 94%;
+            margin: 25px auto;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .summary-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000008;
+        }
+
+        .summary-card h3 {
+            margin: 0;
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        .summary-card h1 {
+            margin: 12px 0 0;
+            font-size: 38px;
+            color: #2563eb;
+        }
+
+        .summary-card.today h1 {
+            color: #16846a;
+        }
+
+        .records-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #00000008;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        #search {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        select {
+            min-width: 170px;
+        }
+
+        button {
+            padding: 11px 20px;
+            border: none;
+            border-radius: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+        }
+
+        .logout {
+            background: #dc2626;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            white-space: nowrap;
+        }
+
+        th {
+            background: #0f2342;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+
+        tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .page-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        #message {
+            font-weight: 600;
+            padding: 10px 0;
+        }
+
+        #authStatus {
+            padding: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        @media (max-width: 600px) {
+
+            .summary {
+                grid-template-columns: 1fr;
+            }
+
+            .toolbar {
+                flex-direction: column;
+            }
+
+            .records-card {
+                padding: 15px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <h2>Customer Management System</h2>
+        <p>Administration Portal</p>
+    </div>
+
+    <div class="logo">
+        🏢
+        <div id="datetime"></div>
+    </div>
+
+</header>
+
+<div id="authStatus">
+    Validating Admin Access...
+</div>
+
+<div id="dashboard" hidden>
+
+    <nav>
+
+        <div class="nav-title">
+            Admin Dashboard
+        </div>
+
+        <button id="logoutBtn" class="logout">
+            Logout
+        </button>
+
+    </nav>
+
+    <div class="container">
+
+        <div class="summary">
+
+            <div class="summary-card">
+                <h3>Total Customers</h3>
+                <h1 id="totalCustomers">0</h1>
+            </div>
+
+            <div class="summary-card today">
+                <h3>Today's Registrations</h3>
+                <h1 id="todayCustomers">0</h1>
+            </div>
+
+        </div>
+
+        <div class="records-card">
+
+            <h2>Customer Records</h2>
+
+            <div class="toolbar">
+
+                <input type="search"
+                       id="search"
+                       aria-label="Search customers"
+                       placeholder="Search Name, Phone, Town, Pincode...">
+
+                <select id="stateFilter"
+                        aria-label="Filter by state">
+                    <option value="">All States</option>
+                </select>
+
+                <select id="districtFilter"
+                        aria-label="Filter by district">
+                    <option value="">All Districts</option>
+                </select>
+
+                <button id="refreshBtn">
+                    Refresh
+                </button>
+
+            </div>
+
+            <p id="message" role="status"></p>
+
+            <div class="table-wrapper">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>First Name</th>
+                            <th>Last Name</th>
+                            <th>Phone Number</th>
+                            <th>Street</th>
+                            <th>State</th>
+                            <th>District</th>
+                            <th>Town</th>
+                            <th>Pincode</th>
+                            <th>Created Date & Time</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="customerTable">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="pagination">
+
+                <span id="recordCount">
+                    Showing 0 records
+                </span>
+
+                <div class="page-buttons">
+
+                    <button id="prevBtn" disabled>
+                        Previous
+                    </button>
+
+                    <span id="pageNumber">1 / 1</span>
+
+                    <button id="nextBtn" disabled>
+                        Next
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Supabase Configuration
+
+    const SUPABASE_URL =
+        "https://rohxzrydkesmsrhk" +
+        "pues.supabase.co";
+
+    const SUPABASE_KEY =
+        "sb_publishable_xaqh5osmXaZtSK4I2p_WtQ_6_oeWqjK";
+
+    const supabaseClient =
+        window.supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_KEY,
+            {
+                auth: {
+                    persistSession: true,
+                    autoRefreshToken: true
+                }
+            }
+        );
+
+
+    // Variables
+
+    let customers = [];
+    let filteredCustomers = [];
+
+    let currentPage = 1;
+
+    const pageSize = 20;
+
+    let isLoading = false;
+
+    const customerTable =
+        document.getElementById("customerTable");
+
+    const search =
+        document.getElementById("search");
+
+    const stateFilter =
+        document.getElementById("stateFilter");
+
+    const districtFilter =
+        document.getElementById("districtFilter");
+
+    const refreshBtn =
+        document.getElementById("refreshBtn");
+
+
+    // Live Date and Time
+
+    function updateDateTime() {
+
+        document.getElementById("datetime").textContent =
+            new Date().toLocaleString("en-GB");
+    }
+
+    updateDateTime();
+
+    setInterval(updateDateTime, 1000);
+
+
+    // Display Message
+
+    function showMessage(text, color) {
+
+        const message =
+            document.getElementById("message");
+
+        message.textContent = text;
+        message.style.color = color;
+    }
+
+
+    // Clear Customer Information
+
+    function clearCustomerData() {
+
+        customers = [];
+        filteredCustomers = [];
+
+        customerTable.replaceChildren();
+
+        document.getElementById(
+            "totalCustomers"
+        ).textContent = "0";
+
+        document.getElementById(
+            "todayCustomers"
+        ).textContent = "0";
+
+        document.getElementById(
+            "dashboard"
+        ).hidden = true;
+    }
+
+
+    // Validate Admin Access
+
+    async function validateAdmin() {
+
+        const { data, error } =
+            await supabaseClient.auth.getUser();
+
+        if (error || !data.user) {
+
+            clearCustomerData();
+
+            window.location.replace("admin.html");
+
+            return false;
+        }
+
+        const {
+            data: adminUser,
+            error: adminError
+        } = await supabaseClient
+            .from("admin_users")
+            .select("user_id")
+            .eq("user_id", data.user.id)
+            .maybeSingle();
+
+        if (adminError || !adminUser) {
+
+            clearCustomerData();
+
+            await supabaseClient.auth.signOut();
+
+            window.location.replace("admin.html");
+
+            return false;
+        }
+
+        return true;
+    }
+
+
+    // Load Customer Records
+
+    async function loadCustomers() {
+
+        if (isLoading) {
+            return;
+        }
+
+        isLoading = true;
+
+        refreshBtn.disabled = true;
+
+        showMessage(
+            "Loading customer records...",
+            "#2563eb"
+        );
+
+        try {
+
+            if (!await validateAdmin()) {
+                return;
+            }
+
+            let allRecords = [];
+
+            const batchSize = 500;
+
+            let offset = 0;
+
+            while (true) {
+
+                const { data, error } =
+                    await supabaseClient
+                        .from("customers")
+                        .select(
+                            "customer_id," +
+                            "first_name," +
+                            "last_name," +
+                            "phone_number," +
+                            "street," +
+                            "state," +
+                            "district," +
+                            "town," +
+                            "pincode," +
+                            "created_at"
+                        )
+                        .order(
+                            "customer_id",
+                            { ascending: false }
+                        )
+                        .range(
+                            offset,
+                            offset + batchSize - 1
+                        );
+
+                if (error) {
+                    throw error;
+                }
+
+                allRecords.push(...data);
+
+                if (data.length < batchSize) {
+                    break;
+                }
+
+                offset += batchSize;
+            }
+
+            customers = allRecords;
+
+            updateSummary();
+
+            populateStates();
+
+            populateDistricts();
+
+            applyFilters();
+
+            showMessage(
+                "Customer records loaded successfully.",
+                "#16a34a"
+            );
+
+        } catch (error) {
+
+            customers = [];
+            filteredCustomers = [];
+
+            updateSummary();
+            renderTable();
+
+            showMessage(
+                "Unable to load customer records.",
+                "#dc2626"
+            );
+
+        } finally {
+
+            isLoading = false;
+
+            refreshBtn.disabled = false;
+        }
+    }
+
+
+    // Update Dashboard Summary
+
+    function updateSummary() {
+
+        document.getElementById(
+            "totalCustomers"
+        ).textContent = customers.length;
+
+        const indiaDate = date =>
+            new Date(date).toLocaleDateString(
+                "en-GB",
+                { timeZone: "Asia/Kolkata" }
+            );
+
+        const today = indiaDate(new Date());
+
+        const todayCount = customers.filter(
+            customer =>
+                indiaDate(customer.created_at) === today
+        ).length;
+
+        document.getElementById(
+            "todayCustomers"
+        ).textContent = todayCount;
+    }
+
+
+    // State Filter
+
+    function populateStates() {
+
+        const selectedState = stateFilter.value;
+
+        stateFilter.replaceChildren(
+            new Option("All States", "")
+        );
+
+        const states = [
+            ...new Set(
+                customers.map(customer => customer.state)
+            )
+        ].filter(Boolean).sort();
+
+        states.forEach(state => {
+
+            stateFilter.add(
+                new Option(state, state)
+            );
+        });
+
+        if (states.includes(selectedState)) {
+
+            stateFilter.value = selectedState;
+        }
+    }
+
+
+    // District Filter
+
+    function populateDistricts() {
+
+        const selectedDistrict =
+            districtFilter.value;
+
+        districtFilter.replaceChildren(
+            new Option("All Districts", "")
+        );
+
+        const records = customers.filter(
+            customer =>
+                !stateFilter.value ||
+                customer.state === stateFilter.value
+        );
+
+        const districts = [
+            ...new Set(
+                records.map(customer => customer.district)
+            )
+        ].filter(Boolean).sort();
+
+        districts.forEach(district => {
+
+            districtFilter.add(
+                new Option(district, district)
+            );
+        });
+
+        if (districts.includes(selectedDistrict)) {
+
+            districtFilter.value = selectedDistrict;
+        }
+    }
+
+
+    // Search and Filter
+
+    function applyFilters() {
+
+        const searchText =
+            search.value.trim().toLowerCase();
+
+        filteredCustomers = customers.filter(
+            customer => {
+
+                const matchesState =
+                    !stateFilter.value ||
+                    customer.state === stateFilter.value;
+
+                const matchesDistrict =
+                    !districtFilter.value ||
+                    customer.district === districtFilter.value;
+
+                const searchableText = [
+
+                    customer.customer_id,
+                    customer.first_name,
+                    customer.last_name,
+                    customer.phone_number,
+                    customer.street,
+                    customer.state,
+                    customer.district,
+                    customer.town,
+                    customer.pincode
+
+                ].join(" ").toLowerCase();
+
+                const matchesSearch =
+                    searchableText.includes(searchText);
+
+                return matchesState &&
+                       matchesDistrict &&
+                       matchesSearch;
+            }
+        );
+
+        currentPage = 1;
+
+        renderTable();
+    }
+
+
+    // Create Table Cell Safely
+
+    function addCell(row, value) {
+
+        const cell = document.createElement("td");
+
+        cell.textContent = value ?? "";
+
+        row.appendChild(cell);
+    }
+
+
+    // Display Customer Records
+
+    function renderTable() {
+
+        customerTable.replaceChildren();
+
+        const totalPages = Math.max(
+            1,
+            Math.ceil(
+                filteredCustomers.length / pageSize
+            )
+        );
+
+        currentPage = Math.min(
+            currentPage,
+            totalPages
+        );
+
+        const start =
+            (currentPage - 1) * pageSize;
+
+        const end = Math.min(
+            start + pageSize,
+            filteredCustomers.length
+        );
+
+        const pageRecords =
+            filteredCustomers.slice(start, end);
+
+        pageRecords.forEach(customer => {
+
+            const row =
+                document.createElement("tr");
+
+            addCell(row, customer.customer_id);
+            addCell(row, customer.first_name);
+            addCell(row, customer.last_name);
+            addCell(row, customer.phone_number);
+            addCell(row, customer.street);
+            addCell(row, customer.state);
+            addCell(row, customer.district);
+            addCell(row, customer.town);
+            addCell(row, customer.pincode);
+
+            const createdDate =
+                new Date(
+                    customer.created_at
+                ).toLocaleString(
+                    "en-GB",
+                    { timeZone: "Asia/Kolkata" }
+                );
+
+            addCell(row, createdDate);
+
+            customerTable.appendChild(row);
+        });
+
+        if (pageRecords.length === 0) {
+
+            const row =
+                document.createElement("tr");
+
+            const cell =
+                document.createElement("td");
+
+            cell.colSpan = 10;
+
+            cell.textContent =
+                "No customer records found.";
+
+            cell.style.textAlign = "center";
+
+            row.appendChild(cell);
+
+            customerTable.appendChild(row);
+        }
+
+        document.getElementById(
+            "recordCount"
+        ).textContent =
+            `Showing ${
+                filteredCustomers.length ? start + 1 : 0
+            }-${end} of ${
+                filteredCustomers.length
+            } records`;
+
+        document.getElementById(
+            "pageNumber"
+        ).textContent =
+            `${currentPage} / ${totalPages}`;
+
+        document.getElementById(
+            "prevBtn"
+        ).disabled = currentPage <= 1;
+
+        document.getElementById(
+            "nextBtn"
+        ).disabled = currentPage >= totalPages;
+    }
+
+
+    // Search Modified
+
+    search.addEventListener(
+        "input",
+        applyFilters
+    );
+
+
+    // State Modified
+
+    stateFilter.addEventListener(
+        "change",
+        function() {
+
+            districtFilter.value = "";
+
+            populateDistricts();
+
+            applyFilters();
+        }
+    );
+
+
+    // District Modified
+
+    districtFilter.addEventListener(
+        "change",
+        applyFilters
+    );
+
+
+    // Previous Page
+
+    document.getElementById("prevBtn")
+        .addEventListener("click", function() {
+
+            if (currentPage > 1) {
+
+                currentPage--;
+
+                renderTable();
+            }
+        });
+
+
+    // Next Page
+
+    document.getElementById("nextBtn")
+        .addEventListener("click", function() {
+
+            const totalPages = Math.ceil(
+                filteredCustomers.length / pageSize
+            );
+
+            if (currentPage < totalPages) {
+
+                currentPage++;
+
+                renderTable();
+            }
+        });
+
+
+    // Refresh Button
+
+    refreshBtn.addEventListener(
+        "click",
+        loadCustomers
+    );
+
+
+    // Logout Button
+
+    document.getElementById("logoutBtn")
+        .addEventListener("click", async function() {
+
+            const logoutBtn = this;
+
+            logoutBtn.disabled = true;
+
+            const { error } =
+                await supabaseClient.auth.signOut();
+
+            if (error) {
+
+                showMessage(
+                    "Logout failed. Please try again.",
+                    "#dc2626"
+                );
+
+                logoutBtn.disabled = false;
+
+                return;
+            }
+
+            clearCustomerData();
+
+            window.location.replace("admin.html");
+        });
+
+
+    // Session Expiration
+
+    supabaseClient.auth.onAuthStateChange(
+        function(event) {
+
+            if (event === "SIGNED_OUT") {
+
+                clearCustomerData();
+
+                window.location.replace("admin.html");
+            }
+        }
+    );
+
+
+    // Initialize Dashboard
+
+    async function initializeDashboard() {
+
+        try {
+
+            if (!await validateAdmin()) {
+                return;
+            }
+
+            document.getElementById(
+                "authStatus"
+            ).hidden = true;
+
+            document.getElementById(
+                "dashboard"
+            ).hidden = false;
+
+            await loadCustomers();
+
+        } catch (error) {
+
+            clearCustomerData();
+
+            document.getElementById(
+                "authStatus"
+            ).textContent =
+                "Unable to validate Admin access.";
+        }
+    }
+
+    initializeDashboard();
+
+</script>
+
+</body>
+</html>
